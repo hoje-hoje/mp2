@@ -52,23 +52,28 @@ npm test
 | `MONGODB_DB` | 안 넣으면 `mp2026_final2` |
 | `LOGIN_DOMAIN` | 안 넣으면 `kbs.hs.kr` |
 
-### ① Vercel (추천 · 무료 · 잠들지 않음)
+### ① Render (추천 · 본선 1과 같은 방식)
 
-Render 무료 시간은 계정 전체가 한 달 750시간을 나눠 쓴다. 본선 1 게임 서버가 무료 플랜으로 계속 켜져 있으면 그것만으로 거의 다 쓰기 때문에, 이 사이트는 Vercel 에 올리는 쪽이 안전하다.
+본선 1 게임 서버가 유료 플랜이라 Render 무료 시간(계정 전체 한 달 750시간)이 남는다 → 이 사이트는 무료 플랜으로 올린다.
 
-1. https://vercel.com 에 GitHub 계정으로 가입 (Hobby 무료).
-2. **Add New → Project** → 이 저장소를 Import. 설정은 그대로 둔다 (Framework Preset: Other).
-3. **Environment Variables** 에 `MONGODB_URI`, `ADMIN_KEY` 를 넣고 Deploy.
-4. 주소 `https://(이름).vercel.app` · 관리자 `/admin`. **학교 와이파이 + 크롬북/패드로 접속 테스트.**
-5. 저장소(main)에 푸시하면 자동으로 새 버전이 올라간다.
+1. Render → **New → Blueprint** → 이 저장소(`hoje-hoje/mp2`) 선택 (`render.yaml`). 목록에 안 보이면 Render 의 GitHub 연결에서 이 저장소 접근을 허용한다.
+2. `MONGODB_URI`, `ADMIN_KEY` 를 넣고 만든다.
+3. 로그에 `저장소: MongoDB (mp2026_final2.state)` 가 보이면 성공. 주소 `https://mp2026-final2.onrender.com` (이름은 다를 수 있음) · 관리자 `/admin`.
+4. **UptimeRobot** 에 `https://(주소)/health` 를 5분 간격으로 넣는다. 안 넣으면 15분 동안 아무도 없을 때 잠들어서 첫 접속이 1분쯤 걸린다.
+5. **학교 와이파이 + 크롬북/패드로 접속 테스트.**
+6. 저장소(main)에 푸시하면 자동으로 새 버전이 올라간다.
+
+### ② Vercel (Render 를 못 쓸 때 · 무료 · 잠들지 않음)
+
+실제로 올려 본 적은 없다 (요청 모양만 흉내 내서 시험함).
+
+1. https://vercel.com 에 GitHub 계정으로 가입 (Hobby 무료) → **Add New → Project** → 이 저장소를 Import. 설정은 그대로 (Framework Preset: Other).
+2. **Environment Variables** 에 `MONGODB_URI`, `ADMIN_KEY` 를 넣고 Deploy → `https://(이름).vercel.app`.
 
 - `public/` 은 그대로 올라가고, `/api` 는 `api/index.js` 가 받는다. `server.js` 는 안 쓴다.
 - 서버 위치는 `vercel.json` 의 `regions` (지금 `icn1` = 서울). 배포할 때 지역 오류가 나면 그 줄을 지운다.
-- Atlas **Network Access** 가 `0.0.0.0/0` 이어야 한다 (본선 1 때 이미 그렇게 해 둠).
 
-### ② Render (본선 1 게임 서버가 유료 플랜일 때)
-
-**New → Blueprint** → 이 저장소 → `MONGODB_URI`, `ADMIN_KEY` 넣기 (`render.yaml`). 무료 서버는 15분 동안 아무도 없으면 잠들어서 첫 접속이 느리다 → 깨우기는 `/health`.
+어느 쪽이든 Atlas **Network Access** 가 `0.0.0.0/0` 이어야 한다 (본선 1 때 이미 그렇게 해 둠).
 
 ## 링크 뿌리기 전에 할 일
 

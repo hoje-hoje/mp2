@@ -1,5 +1,5 @@
-# Render 블루프린트 (Vercel 대신 Render 에 올릴 때) · README.md '배포' 참고
-# ⚠ Render 무료 시간은 계정 전체가 한 달 750시간을 나눠 쓴다. 본선 1 게임 서버가 무료 플랜으로 계속 켜져 있으면 Vercel 을 쓴다.
+# Render 블루프린트: GitHub 저장소를 연결하면 이 설정으로 서버가 만들어진다 · README.md '배포' 참고
+# 무료 플랜: 계정 전체가 한 달 750시간을 나눠 쓴다 (본선 1 게임 서버는 유료라 안 셈 → 이 서버 하나는 한 달 내내 켜 둘 수 있다)
 services:
   - type: web
     name: mp2026-final2
