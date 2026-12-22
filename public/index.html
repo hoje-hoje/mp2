@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<title>MP 2026 본선 2 · 팀 신청</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="eyebrow">MP 2026</p>
+    <h1>본선 2 팀 신청</h1>
+    <p class="lede">한 팀은 딱 6명. 다 못 모았어도 일단 올리고, 다른 팀과 합쳐서 6명을 채워요.</p>
+    <p class="tally" id="tally" hidden></p>
+  </div>
+</header>
+<main class="wrap" id="app">
+  <p class="loading">불러오는 중…</p>
+</main>
+<footer class="wrap foot">
+  <p>이름은 다른 학생에게 가운데를 가리고 보여요 (김*수). 학교 계정은 우리 팀과 운영진만 봐요. 적은 이름과 계정은 본선 2 팀 편성과 안내에만 써요.</p>
+</footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="common.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "mp2026-final2",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MP 2026 본선 2 팀 신청 사이트 (6명 팀 · 덜 모인 팀끼리 합치기)",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/core.test.js"
+  },
+  "dependencies": {
+    "mongodb": "6.12.0"
+  }
+}
