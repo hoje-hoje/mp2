@@ -62,8 +62,12 @@ test('비밀번호 계산이 드는 요청은 한 주소에서 1분에 정해진
   for (let i = 0; i < N; i++) token = (await api.run({ op: 'login', id: a.id, pw: 'good-pw-77' }, 'A')).token;
   assert.ok(token);
   assert.match((await api.run({ op: 'login', id: a.id, pw: 'good-pw-77' }, 'A')).err, /너무 여러 번/);
-  assert.match((await api.run({ op: 'save', token, name: '새 이름', members: [{ a: 'z1', n: '학생' }], pw: 'changed-pw-1' }, 'A')).err, /너무 여러 번/);
-  assert.ok((await api.run({ op: 'save', token, name: '새 이름', members: [{ a: 'z1', n: '학생' }] }, 'A')).ok); // 비밀번호를 안 바꾸면 안 셈
+  const upd = (await api.run({ op: 'board', token }, 'A')).my.upd;
+  assert.match((await api.run({ op: 'save', token, upd, name: '새 이름', members: [{ a: 'z1', n: '학생' }], pw: 'changed-pw-1' }, 'A')).err, /너무 여러 번/);
+  const saved = await api.run({ op: 'save', token, upd, name: '새 이름', members: [{ a: 'z1', n: '학생' }] }, 'A'); // 비밀번호를 안 바꾸면 안 셈
+  assert.ok(saved.ok && saved.view.my.upd > upd);
+  // 옛 화면으로 또 저장하면 막히고, 화면이 새로 받아 가라는 표시(stale)가 간다
+  assert.deepEqual(await api.run({ op: 'save', token, upd, name: '옛 화면', members: [{ a: 'z1', n: '학생' }] }, 'A'), { ok: false, err: '그 사이에 팀이 바뀌었어요. 화면을 새로 고친 뒤 다시 고쳐 주세요', relog: undefined, stale: true });
   assert.ok((await api.run({ op: 'login', id: a.id, pw: 'good-pw-77' }, 'B')).ok); // 다른 주소는 그대로
 });
 
@@ -90,6 +94,19 @@ test('관리자: 짧은 키는 많이 틀린 주소를 잠깐 막음 · 키가 �
   assert.ok(v.ok && v.weakKey === true);
   api = fresh({ ADMIN_KEY: '' });
   assert.match((await api.run({ op: 'admin', key: '', act: 'list' }, 'A')).err, /꺼져/);
+});
+
+test('Render 에서 MONGODB_URI 가 없으면 파일에 저장하지 않고 알려 준다 (서버가 다시 켜질 때 신청이 사라지지 않게)', async () => {
+  const { makeStore } = require('../lib/store');
+  assert.equal(makeStore({ RENDER: 'true' }), null);
+  assert.equal(makeStore({ VERCEL: '1' }), null);
+  assert.equal(makeStore({ RENDER: 'true', DATA_DIR: os.tmpdir() }).lasting, false); // 디스크를 달고 위치를 알려 주면 파일
+  assert.equal(makeStore({ RENDER: 'true', MONGODB_URI: 'mongodb://127.0.0.1:1/' }).lasting, true);
+  const api = fresh({ RENDER: 'true', DATA_DIR: '' });
+  assert.match((await api.run({ op: 'board' }, 'A')).err, /MONGODB_URI 가 없음/);
+  assert.match((await api.run({ op: 'admin', key: KEY, act: 'list' }, 'A')).err, /MONGODB_URI 가 없음/);
+  const local = await fresh().run({ op: 'admin', key: KEY, act: 'list' }, 'A'); // 내 컴퓨터에서는 파일 (관리자 화면에 알림)
+  assert.ok(local.ok && local.lasting === false && /^파일/.test(local.store));
 });
 
 test('요청 보낸 주소: 앞단이 붙여 준 헤더만 믿는다', () => {

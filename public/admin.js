@@ -42,6 +42,7 @@
     toggle.addEventListener('click', busyRun(toggle, null, () => call('open', { on: !V.open })));
 
     fill($('#app'),
+      V.lasting === false ? h('p', { class: 'notice' }, '지금은 서버 안의 파일에 저장하고 있어요. 서버가 다시 켜지면 신청이 모두 지워질 수 있으니, 서버 설정(Environment)에 MONGODB_URI 를 넣어 주세요.') : null,
       V.weakKey ? h('p', { class: 'notice' }, `ADMIN_KEY 가 너무 짧아요. 남이 하나씩 다 넣어 볼 수 있으니, 서버 설정(Environment)에서 아무렇게나 섞은 24자 이상으로 바꿔 주세요.`) : null,
       h('section', { class: 'panel' },
         h('h2', null, '신청 받기'),
@@ -70,7 +71,8 @@
       h('section', { class: 'panel' },
         h('h2', null, '기록'),
         V.log.length ? h('ul', { class: 'log' }, V.log.map((l) => h('li', null, h('time', null, when(l.t)), l.s))) : h('p', { class: 'hint' }, '아직 없어요'),
-        h('p', { class: 'hint' }, `서버가 본 내 주소(IP): ${V.ip || '?'} · 팀 올리기와 로그인은 주소마다 횟수를 제한해요`)),
+        h('p', { class: 'hint' }, `서버가 본 내 주소(IP): ${V.ip || '?'} · 팀 올리기와 로그인은 주소마다 횟수를 제한해요`),
+        h('p', { class: 'hint' }, `저장하는 곳: ${V.store || '?'}`)),
       V.teams.length ? h('section', { class: 'panel' },
         h('h2', null, '전체 초기화'),
         h('p', { class: 'hint' }, '시험 삼아 넣은 팀을 한꺼번에 지울 때 써요. 팀·요청이 모두 없어져요 (알림 글·마감 설정은 그대로).'),
@@ -96,7 +98,8 @@
     teamForm({
       title: `'${t.name}' 고치기`, size: V.size, domain: V.domain, team: t, pw: 'none', yes: '저장',
       note: '운영진은 마감 뒤에도 고칠 수 있어요. 팀원 줄을 지우면 그 학생은 팀에서 빠져요.',
-      submit: async (d) => { const r = await call('save', Object.assign({ id: t.id }, d)); if (r.ok) { closeDlg(); toast('저장했어요'); } return r; },
+      // upd = 이 목록을 불러올 때의 팀. 그 사이 합쳐졌거나 고쳐졌으면 서버가 저장을 막는다 (옛 팀원 줄로 덮어쓰지 않게) → 목록을 새로 불러온다
+      submit: async (d) => { const r = await call('save', Object.assign({ id: t.id, upd: t.upd }, d)); if (r.ok) { closeDlg(); toast('저장했어요'); } else if (r.stale) { closeDlg(); toast('그 사이에 팀이 바뀌어서 목록을 새로 불러왔어요. 다시 고쳐 주세요'); call('list'); } return r; },
     });
   }
   function del(t) {
