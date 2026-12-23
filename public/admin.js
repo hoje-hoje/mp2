@@ -18,7 +18,7 @@
     const pw = h('input', { type: 'password', autocomplete: 'current-password', autofocus: true, 'aria-label': '관리자 비밀번호' });
     const err = h('p', { class: 'err', role: 'alert' }, msg || '');
     const ok = h('button', { class: 'btn primary', type: 'submit' }, '들어가기');
-    const form = h('form', { class: 'panel gate', novalidate: true }, h('h2', null, '관리자 비밀번호'), h('p', { class: 'hint' }, '서버에 넣은 ADMIN_KEY 예요. 5번 틀리면 1분 동안 막혀요.'), pw, err, ok);
+    const form = h('form', { class: 'panel gate', novalidate: true }, h('h2', null, '관리자 비밀번호'), h('p', { class: 'hint' }, '서버에 넣은 ADMIN_KEY 예요.'), pw, err, ok);
     form.addEventListener('submit', busyRun(ok, err, async () => {
       key = pw.value; sessionStorage.setItem(KEY, key);
       const r = await call('list');
@@ -42,6 +42,7 @@
     toggle.addEventListener('click', busyRun(toggle, null, () => call('open', { on: !V.open })));
 
     fill($('#app'),
+      V.weakKey ? h('p', { class: 'notice' }, `ADMIN_KEY 가 너무 짧아요. 남이 하나씩 다 넣어 볼 수 있으니, 서버 설정(Environment)에서 아무렇게나 섞은 24자 이상으로 바꿔 주세요.`) : null,
       h('section', { class: 'panel' },
         h('h2', null, '신청 받기'),
         h('div', { class: 'switch' }, h('span', null, h('i', { class: 'dot' + (V.open ? '' : ' off') }), V.open ? '신청 받는 중' : '마감됨 (학생은 보기만 됨 · 운영진은 고칠 수 있음)'), toggle),
@@ -68,7 +69,8 @@
         h('ul', { class: 'log' }, V.reqs.map((r) => h('li', null, h('time', null, when(r.at)), `'${r.from}' → '${r.to}'`, r.msg ? ` · “${r.msg}”` : '')))) : null,
       h('section', { class: 'panel' },
         h('h2', null, '기록'),
-        V.log.length ? h('ul', { class: 'log' }, V.log.map((l) => h('li', null, h('time', null, when(l.t)), l.s))) : h('p', { class: 'hint' }, '아직 없어요')),
+        V.log.length ? h('ul', { class: 'log' }, V.log.map((l) => h('li', null, h('time', null, when(l.t)), l.s))) : h('p', { class: 'hint' }, '아직 없어요'),
+        h('p', { class: 'hint' }, `서버가 본 내 주소(IP): ${V.ip || '?'} · 팀 올리기와 로그인은 주소마다 횟수를 제한해요`)),
       V.teams.length ? h('section', { class: 'panel' },
         h('h2', null, '전체 초기화'),
         h('p', { class: 'hint' }, '시험 삼아 넣은 팀을 한꺼번에 지울 때 써요. 팀·요청이 모두 없어져요 (알림 글·마감 설정은 그대로).'),
@@ -105,7 +107,7 @@
     });
   }
   function resetPw(t) {
-    const pw = h('input', { type: 'text', maxlength: 40, autocomplete: 'off', autofocus: true, placeholder: '4자 이상' });
+    const pw = h('input', { type: 'text', maxlength: 40, autocomplete: 'off', autofocus: true, placeholder: '6자 이상' });
     const err = h('p', { class: 'err', role: 'alert' });
     const ok = h('button', { class: 'btn primary', type: 'submit' }, '새 비밀번호로 바꾸기');
     const form = h('form', { class: 'form', novalidate: true },

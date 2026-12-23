@@ -90,7 +90,7 @@ window.MP = (() => {
     const t = opt.team || { name: '', intro: '', members: [] };
     const name = h('input', { type: 'text', maxlength: 16, required: true, value: t.name, placeholder: '예: 오일러의 후예', autocomplete: 'off', autofocus: !opt.team });
     const intro = h('input', { type: 'text', maxlength: 120, value: t.intro, placeholder: '예: 2학년 3명이에요. 같이 하실 분!', autocomplete: 'off' });
-    const pw = opt.pw === 'none' ? null : h('input', { type: 'password', maxlength: 40, minlength: 4, required: opt.pw === 'new', autocomplete: 'new-password', placeholder: opt.pw === 'new' ? '4자 이상' : '바꿀 때만 적어요' });
+    const pw = opt.pw === 'none' ? null : h('input', { type: 'password', maxlength: 40, minlength: 6, required: opt.pw === 'new', autocomplete: 'new-password', placeholder: opt.pw === 'new' ? '6자 이상' : '바꿀 때만 적어요 (6자 이상)' });
     const rows = h('div', { class: 'members' });
     const count = h('span', { class: 'count' });
     const addBtn = h('button', { class: 'btn small', type: 'button', onclick: () => { addRow(); rows.lastChild.querySelector('input').focus(); } }, '+ 팀원 추가');

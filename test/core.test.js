@@ -4,7 +4,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const core = require('../lib/core');
 
-const ENV = () => ({ domain: 'kbs.hs.kr', adminKey: 'admin-key-1234', now: Date.now() });
+const KEY = 'admin-key-1234-admin-key'; // 20자 이상
+const ENV = () => ({ domain: 'kbs.hs.kr', adminKey: KEY, now: Date.now() });
 const ppl = (prefix, n) => Array.from({ length: n }, (_, i) => ({ a: `${prefix}_0${i + 1}`, n: `학생${prefix}${i + 1}` }));
 // 팀 하나 만들고 토큰을 돌려준다
 function mk(state, name, prefix, n) { return core.ops.create(state, { name, pw: 'pw1234', intro: '', members: ppl(prefix, n) }, ENV()); }
@@ -27,9 +28,10 @@ test('입력 확인: 계정 모양 · 겹치는 사람 · 겹치는 팀 이름 �
   const s = core.fresh(), E = ENV();
   mk(s, '수학 왕', '21', 2);
   failsWith(() => core.ops.create(s, { name: '수학왕', pw: 'pw1234', members: ppl('22', 1) }, E), /이미 있어요/);
-  failsWith(() => core.ops.create(s, { name: '새팀', pw: 'pw1234', members: [{ a: '2101', n: '겹침' }] }, E), /이미 '수학 왕' 팀/); // 2101 = 21_01
+  failsWith(() => core.ops.create(s, { name: '새팀', pw: 'pw1234', members: [{ a: '2101', n: '겹침' }] }, E), /21_01\)님은 이미 다른 팀에/); // 2101 = 21_01 · 어느 팀인지는 안 알려 줌
   failsWith(() => core.ops.create(s, { name: '새팀', pw: 'pw1234', members: ppl('23', 7) }, E), /6명까지/);
-  failsWith(() => core.ops.create(s, { name: '새팀', pw: '12', members: ppl('23', 1) }, E), /비밀번호/);
+  failsWith(() => core.ops.create(s, { name: '새팀', pw: '12345', members: ppl('23', 1) }, E), /6자 이상/);
+  for (const pw of ['123456', '000000', '987654', 'abcdef', 'Password1', 'qwerty12']) failsWith(() => core.ops.create(s, { name: '새팀', pw, members: ppl('23', 1) }, E), /너무 쉬운/);
   failsWith(() => core.ops.create(s, { name: '새팀', pw: 'pw1234', members: [{ a: 'a@gmail.com', n: '밖' }] }, E), /학교 계정/);
   failsWith(() => core.ops.create(s, { name: '새팀', pw: 'pw1234', members: [{ a: '23_01', n: '가' }, { a: '23_01', n: '나' }] }, E), /두 번/);
   assert.equal(core.normAcct(' 33_01@KBS.hs.kr ', 'kbs.hs.kr'), '33_01');
@@ -37,11 +39,10 @@ test('입력 확인: 계정 모양 · 겹치는 사람 · 겹치는 팀 이름 �
   assert.equal(Object.keys(s.teams).length, 1);
 });
 
-test('로그인: 틀리면 세고, 5번 틀리면 1분 막힘', () => {
-  const s = core.fresh(), E = ENV(), a = mk(s, '가', '31', 2);
-  for (let i = 0; i < 4; i++) assert.equal(core.ops.login(s, { id: a.id, pw: 'wrong' }, E).err, '비밀번호가 달라요');
-  assert.equal(core.ops.login(s, { id: a.id, pw: 'wrong' }, E).ok, false);
-  assert.match(core.ops.login(s, { id: a.id, pw: 'pw1234' }, E).err, /막혔어요/); // 맞는 비밀번호도 1분 동안은 막힘
+test('로그인: 틀리면 안 되고 아무것도 안 바뀜 (횟수는 서버가 주소별로 셈 → api.test.js)', () => {
+  const s = core.fresh(), E = ENV(), a = mk(s, '가', '31', 2), before = JSON.stringify(s);
+  for (const pw of ['wrong1', '', 'x'.repeat(5000)]) assert.throws(() => core.ops.login(s, { id: a.id, pw }, E), (e) => e instanceof core.Fail && e.wrongPw === true && e.message === '비밀번호가 달라요');
+  assert.equal(JSON.stringify(s), before); // 틀린 횟수를 저장하지 않는다
   const later = Object.assign(ENV(), { now: E.now + 61e3 });
   const ok = core.ops.login(s, { id: a.id, pw: 'pw1234' }, later);
   assert.ok(ok.ok && ok.token);
@@ -108,7 +109,7 @@ test('요청 취소·거절, 팀원 고치기로 인원이 늘면 안 맞는 요
   // 남의 요청은 못 건드림
   failsWith(() => core.ops.answer(s, { token: a.token, id: s.reqs[0].id, accept: true }, E), /없어졌어요/);
   // 다른 팀 사람을 우리 팀원으로 적을 수 없음
-  failsWith(() => core.ops.save(s, { token: a.token, name: 'A', members: ppl('61', 2).concat([{ a: '63_01', n: '남의팀' }]) }, E), /이미 'C' 팀/);
+  failsWith(() => core.ops.save(s, { token: a.token, name: 'A', members: ppl('61', 2).concat([{ a: '63_01', n: '남의팀' }]) }, E), /63_01\)님은 이미 다른 팀에/);
 });
 
 test('비밀번호 바꾸기 · 팀 삭제 · 마감', () => {
@@ -118,7 +119,7 @@ test('비밀번호 바꾸기 · 팀 삭제 · 마감', () => {
   core.ops.save(s, { token: a.token, name: 'A', members: ppl('71', 2), pw: 'newpw99' }, E);
   assert.ok(core.view(s, a.token, E).my);
   assert.equal(core.view(s, other, E).relog, true); // 다른 기기는 로그아웃
-  assert.equal(core.ops.login(s, { id: a.id, pw: 'pw1234' }, E).ok, false);
+  failsWith(() => core.ops.login(s, { id: a.id, pw: 'pw1234' }, E), /달라요/);
   assert.ok(core.ops.login(s, { id: a.id, pw: 'newpw99' }, E).ok);
   core.admin(s, { act: 'open', on: false }, E);
   failsWith(() => mk(s, 'C', '73', 1), /마감/);
@@ -133,12 +134,13 @@ test('비밀번호 바꾸기 · 팀 삭제 · 마감', () => {
 test('운영진: 비밀번호 확인 · 목록(메일) · 고치기 · 강제로 합치기 · 삭제', () => {
   const s = core.fresh(), E = ENV();
   const a = mk(s, 'A', '81', 2), b = mk(s, 'B', '82', 4);
-  assert.equal(core.adminGate(s, 'admin-key-1234', E), null);
-  assert.equal(core.adminGate(s, 'nope', E).count, true);
-  assert.match(core.adminGate(s, 'x', Object.assign(ENV(), { adminKey: '' })).err, /꺼져/);
-  for (let i = 0; i < 5; i++) core.adminMiss(s, E);
-  assert.match(core.adminGate(s, 'admin-key-1234', E).err, /막혔어요/);
+  assert.equal(core.adminOk(KEY, E), true);
+  for (const k of ['nope', '', undefined, KEY + 'x']) assert.equal(core.adminOk(k, E), false);
+  assert.equal(core.adminOk('', Object.assign(ENV(), { adminKey: '' })), false); // 키가 없으면 관리자 화면은 꺼짐
   const v = core.adminView(s, E);
+  assert.equal(v.weakKey, false);
+  assert.equal(core.adminView(s, Object.assign(ENV(), { adminKey: 'short' })).weakKey, true); // 짧은 키는 화면에 알림
+  failsWith(() => core.admin(s, { act: 'save', id: a.id, name: 'A', intro: '', members: ppl('81', 2).concat(ppl('82', 1)) }, E), /이미 'B' 팀/); // 운영진에게는 어느 팀인지 보여 줌
   assert.equal(v.teams[0].name, 'B');
   assert.equal(v.teams[0].members[0].email, '82_01@kbs.hs.kr');
   core.admin(s, { act: 'open', on: false }, E);
@@ -164,7 +166,6 @@ test('운영진: 전체 초기화와 되돌리기 · 팀원 바뀐 기록 · 이
   assert.match(s.log[s.log.length - 1].s, /'A' 고침 · 빠짐 91_03 · 들어옴 93_01 \(3명\)/);
   failsWith(() => core.ops.login(s, { id: '__proto__', pw: 'x' }, E), /찾을 수 없어요/);
   failsWith(() => core.ops.request(s, { token: a.token, to: 'constructor' }, E), /찾을 수 없어요/);
-  assert.equal(core.ops.login(s, { id: a.id, pw: 'x'.repeat(5000) }, E).ok, false);
   core.admin(s, { act: 'reset' }, E);
   assert.equal(Object.keys(s.teams).length, 0);
   assert.equal(core.view(s, a.token, E).relog, true);

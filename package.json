@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/core.test.js"
+    "test": "node --test test/core.test.js test/api.test.js"
   },
   "dependencies": {
     "mongodb": "6.12.0"

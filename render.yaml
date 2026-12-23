@@ -13,11 +13,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "20"
-      - key: MONGODB_URI     # Atlas 연결 문자열 (본선 1과 같은 것): Render 화면에서 직접 넣는다 (저장소에 적지 않음)
+      - key: MONGODB_URI     # Atlas 연결 문자열 (본선 2 전용 DB 사용자 · README '배포'): Render 화면에서 직접 넣는다 (저장소에 적지 않음)
         sync: false
       - key: MONGODB_DB      # 본선 1(mp2026)과 다른 이름 → 같은 Atlas 를 써도 안 섞인다
         value: mp2026_final2
-      - key: ADMIN_KEY       # 관리자 화면(/admin) 비밀번호: Render 화면에서 직접 넣는다 (저장소에 적지 않음)
+      - key: ADMIN_KEY       # 관리자 화면(/admin) 비밀번호 · 아무렇게나 섞은 24자 이상: Render 화면에서 직접 넣는다 (저장소에 적지 않음)
         sync: false
       - key: LOGIN_DOMAIN    # 학교 계정 도메인
         value: kbs.hs.kr
