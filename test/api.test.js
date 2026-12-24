@@ -96,6 +96,34 @@ test('관리자: 짧은 키는 많이 틀린 주소를 잠깐 막음 · 키가 �
   assert.match((await api.run({ op: 'admin', key: '', act: 'list' }, 'A')).err, /꺼져/);
 });
 
+test('마감: 먼저 신청 내용을 백업하고 닫는다 · 백업이 안 되면 닫지 않는다', async () => {
+  const api = fresh(), dir = process.env.DATA_DIR;
+  const backups = () => fs.readdirSync(dir).filter((f) => f.startsWith('backup-close-'));
+  await api.run(team(), 'A'); await api.run(team(), 'B');
+  const admin = (act, data) => api.run(Object.assign({ op: 'admin', key: KEY, act }, data), 'adm');
+  // 백업이 실패하면 마감하지 않는다
+  const write = fs.writeFileSync;
+  fs.writeFileSync = (file, ...rest) => { if (String(file).includes('backup-close-')) throw new Error('디스크 고장'); return write(file, ...rest); };
+  try { await assert.rejects(admin('open', { on: false }), /디스크 고장/); } finally { fs.writeFileSync = write; }
+  assert.equal((await api.run({ op: 'board' }, 'A')).open, true);
+  assert.equal(backups().length, 0);
+  // 마감 → 마감 직전 상태(열려 있고 팀 2개)가 백업본으로 남는다
+  const v = await admin('open', { on: false });
+  assert.equal(v.open, false);
+  assert.equal(backups().length, 1);
+  assert.match(backups()[0], /^backup-close-\d{4}-\d\d-\d\d-\d\d-\d\d\.json$/);
+  const saved = JSON.parse(fs.readFileSync(path.join(dir, backups()[0]), 'utf8'));
+  assert.deepEqual([saved.settings.open, Object.keys(saved.teams).length], [true, 2]);
+  assert.match(v.log[0].s, /신청 마감 \(마감 직전 백업: backup-close-/);
+  assert.match((await api.run(team(), 'C')).err, /마감/);
+  // 이미 마감된 상태에서 또 누르면 백업본을 덮어쓰지 않는다 · 다시 열면 올릴 수 있다
+  fs.writeFileSync(path.join(dir, backups()[0]), 'KEEP');
+  await admin('open', { on: false });
+  assert.equal(fs.readFileSync(path.join(dir, backups()[0]), 'utf8'), 'KEEP');
+  assert.equal((await admin('open', { on: true })).open, true);
+  assert.ok((await api.run(team(), 'C')).ok);
+});
+
 test('Render 에서 MONGODB_URI 가 없으면 파일에 저장하지 않고 알려 준다 (서버가 다시 켜질 때 신청이 사라지지 않게)', async () => {
   const { makeStore } = require('../lib/store');
   assert.equal(makeStore({ RENDER: 'true' }), null);

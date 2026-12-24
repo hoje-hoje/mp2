@@ -39,7 +39,7 @@
     const saveNotice = h('button', { class: 'btn small', type: 'button' }, '알림 글 저장');
     saveNotice.addEventListener('click', busyRun(saveNotice, null, async () => { const r = await call('notice', { text: notice.value }); if (r.ok) toast('알림 글을 저장했어요'); return r; }));
     const toggle = h('button', { class: 'btn small' + (V.open ? ' danger' : ' primary'), type: 'button' }, V.open ? '신청 마감하기' : '신청 다시 열기');
-    toggle.addEventListener('click', busyRun(toggle, null, () => call('open', { on: !V.open })));
+    toggle.addEventListener('click', busyRun(toggle, null, async () => { const closing = V.open, r = await call('open', { on: !closing }); if (r.ok) toast(closing ? '마감했어요. 마감 직전 신청 내용은 백업해 뒀어요 (아래 기록)' : '신청을 다시 열었어요'); return r; }));
 
     fill($('#app'),
       V.lasting === false ? h('p', { class: 'notice' }, '지금은 서버 안의 파일에 저장하고 있어요. 서버가 다시 켜지면 신청이 모두 지워질 수 있으니, 서버 설정(Environment)에 MONGODB_URI 를 넣어 주세요.') : null,

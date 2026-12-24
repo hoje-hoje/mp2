@@ -73,7 +73,8 @@
         h('li', null, h('b', null, '합치기'), '인원이 맞는 팀에 요청하고, 상대 팀장이 수락하면 한 팀이 돼요.'),
         h('li', null, h('b', null, '6명 확정'), '6명이 차면 팀이 확정돼요.')),
       h('div', { class: 'row' },
-        V.open ? h('button', { class: 'btn primary big', type: 'button', onclick: newTeam }, '팀 올리기') : null,
+        // 마감되면 회색으로 바뀌고 안 눌린다
+        h('button', { class: 'btn primary big' + (V.open ? '' : ' closed'), type: 'button', disabled: !V.open, onclick: newTeam }, V.open ? '팀 올리기' : '팀 올리기 (마감)'),
         h('button', { class: 'btn big', type: 'button', onclick: () => loginForm() }, '우리 팀 로그인')));
   }
 

@@ -63,6 +63,7 @@ footer.foot { padding-bottom: 40px; color: var(--muted); font-size: 14px; }
 .btn.small { min-height: 38px; padding: 6px 12px; font-size: 15px; }
 .btn.big { min-height: 52px; padding: 10px 22px; font-size: 18px; }
 .btn:disabled { opacity: .55; cursor: default; transform: none; }
+button.btn.closed, button.btn.closed:hover { background: #dcd9e3; color: #7a748c; border-color: #a7a2b6; box-shadow: none; opacity: 1; cursor: not-allowed; } /* 마감: 회색 · 안 눌림 */
 .btn.left { margin-right: auto; }
 .link { appearance: none; border: 0; background: none; padding: 4px; font: inherit; color: var(--purple-deep); text-decoration: underline; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
